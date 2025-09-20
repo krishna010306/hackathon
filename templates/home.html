@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evot - Home</title>
+    <style>
+        * { box-sizing: border-box; margin:0; padding:0; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4facfe 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            z-index: 1;
+        }
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+        .header p {
+            color: #4a5568;
+            font-size: 1.2rem;
+        }
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        .nav-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .nav-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+        }
+        .nav-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #2d3748;
+        }
+        .nav-card p {
+            color: #4a5568;
+            margin-bottom: 1.5rem;
+        }
+        .nav-btn {
+            display: inline-block;
+            padding: 0.8rem 2rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .nav-btn:hover {
+            background: linear-gradient(135deg, #764ba2, #667eea);
+            transform: scale(1.05);
+        }
+        .user-info {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .logout-btn {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: #e53e3e;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .logout-btn:hover {
+            background: #c53030;
+            transform: scale(1.05);
+        }
+        .messages {
+            margin-bottom: 2rem;
+        }
+        .message {
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+        .message.success {
+            background: rgba(72, 187, 120, 0.1);
+            color: #2f855a;
+            border: 1px solid #48bb78;
+        }
+        .message.error {
+            background: rgba(229, 62, 62, 0.1);
+            color: #c53030;
+            border: 1px solid #e53e3e;
+        }
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2rem; }
+            .nav-grid { grid-template-columns: 1fr; }
+            .container { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Evot - Student Election Portal</h1>
+            <p>Secure, Transparent, and Decentralized Voting System</p>
+        </div>
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+            <div class="user-info">
+                <h3>Welcome, {{ user.username }}!</h3>
+                <p>You are logged in and ready to participate in the election.</p>
+                <a href="{% url 'logout' %}" class="logout-btn">Logout</a>
+            </div>
+        {% endif %}
+
+        <div class="nav-grid">
+            <div class="nav-card">
+                <h3>🗳️ Cast Your Vote</h3>
+                <p>Participate in the student election by voting for your preferred candidate.</p>
+                <a href="{% url 'poll' %}" class="nav-btn">Vote Now</a>
+            </div>
+
+            <div class="nav-card">
+                <h3>📊 View Results</h3>
+                <p>Check the latest election results and candidate performance.</p>
+                <a href="{% url 'results' %}" class="nav-btn">View Results</a>
+            </div>
+
+            <div class="nav-card">
+                <h3>💬 Anonymous Feedback</h3>
+                <p>Share your thoughts and suggestions anonymously through our feedback system.</p>
+                <a href="{% url 'feedback' %}" class="nav-btn">Give Feedback</a>
+            </div>
+
+            {% if user.is_superuser %}
+            <div class="nav-card">
+                <h3>⚙️ Admin Panel</h3>
+                <p>Manage student requests, add candidates, and control election settings.</p>
+                <a href="{% url 'approve_requests' %}" class="nav-btn">Admin Panel</a>
+            </div>
+            {% endif %}
+
+            {% if not user.is_authenticated %}
+            <div class="nav-card">
+                <h3>🔐 Login</h3>
+                <p>Access your account to participate in the election process.</p>
+                <a href="{% url 'login' %}" class="nav-btn">Login</a>
+            </div>
+
+            <div class="nav-card">
+                <h3>📝 Register</h3>
+                <p>Create a new account to participate in the student election.</p>
+                <a href="{% url 'register' %}" class="nav-btn">Register</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

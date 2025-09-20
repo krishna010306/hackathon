@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evot - Results</title>
+    <style>
+        * { box-sizing: border-box; margin:0; padding:0; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4facfe 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            z-index: 1;
+        }
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+        .results-info {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            text-align: center;
+        }
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        .result-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+        }
+        .result-card.winner {
+            border: 3px solid #48bb78;
+            background: linear-gradient(135deg, rgba(72, 187, 120, 0.1), rgba(56, 161, 105, 0.1));
+        }
+        .winner-badge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+        .candidate-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 1rem;
+            display: block;
+            border: 4px solid #667eea;
+        }
+        .candidate-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+        .candidate-details {
+            color: #4a5568;
+            margin-bottom: 1rem;
+        }
+        .vote-count {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+        .vote-label {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+        .back-btn {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-bottom: 2rem;
+        }
+        .back-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+        .no-results {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .no-results h2 {
+            color: #4a5568;
+            margin-bottom: 1rem;
+        }
+        .no-results p {
+            color: #718096;
+        }
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            .header h1 { font-size: 2rem; }
+            .results-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Election Results</h1>
+            <a href="{% url 'home' %}" class="back-btn">← Back to Home</a>
+        </div>
+
+        {% if poll_status and poll_status.is_published %}
+            <div class="results-info">
+                <h2>📊 Live Results</h2>
+                <p>Election Date: {{ poll_status.voting_date|date:"F d, Y" }}</p>
+                <p>Results are updated in real-time</p>
+            </div>
+        {% else %}
+            <div class="results-info">
+                <h2>⏰ Results Not Available</h2>
+                <p>Results will be published after the election is complete.</p>
+            </div>
+        {% endif %}
+
+        {% if candidates and poll_status and poll_status.is_published %}
+            {% if votes %}
+                {% with max_votes=max_votes %}
+                    <div class="results-grid">
+                        {% for candidate, vote_count in candidates|zip:votes %}
+                            <div class="result-card {% if vote_count == max_votes and max_votes > 0 %}winner{% endif %}">
+                                {% if vote_count == max_votes and max_votes > 0 %}
+                                    <div class="winner-badge">🏆 Winner</div>
+                                {% endif %}
+                                {% if candidate.photo %}
+                                    <img src="{{ candidate.photo.url }}" alt="{{ candidate.name }}" class="candidate-photo">
+                                {% else %}
+                                    <div class="candidate-photo" style="background: #e2e8f0; display: flex; align-items: center; justify-content: center; color: #a0aec0;">
+                                        No Photo
+                                    </div>
+                                {% endif %}
+                                <div class="candidate-name">{{ candidate.name }}</div>
+                                <div class="candidate-details">
+                                    <p><strong>Student ID:</strong> {{ candidate.student_id }}</p>
+                                    <p><strong>Branch:</strong> {{ candidate.branch }}</p>
+                                </div>
+                                <div class="vote-count">{{ vote_count }}</div>
+                                <div class="vote-label">votes</div>
+                                {% if max_votes > 0 %}
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: {% widthratio vote_count max_votes 100 %}%"></div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endwith %}
+            {% else %}
+                <div class="no-results">
+                    <h2>📊 No Votes Yet</h2>
+                    <p>No votes have been cast in this election yet.</p>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="no-results">
+                <h2>📊 No Results Available</h2>
+                <p>Results are not available at this time. Please check back later.</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evot - Voting</title>
+    <style>
+        * { box-sizing: border-box; margin:0; padding:0; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4facfe 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            z-index: 1;
+        }
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+        .poll-info {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            text-align: center;
+        }
+        .candidates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        .candidate-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .candidate-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+        }
+        .candidate-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 1rem;
+            display: block;
+            border: 4px solid #667eea;
+        }
+        .candidate-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+        .candidate-details {
+            color: #4a5568;
+            margin-bottom: 1rem;
+        }
+        .candidate-manifesto {
+            color: #718096;
+            font-style: italic;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        .vote-btn {
+            width: 100%;
+            padding: 0.8rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .vote-btn:hover {
+            background: linear-gradient(135deg, #764ba2, #667eea);
+            transform: scale(1.05);
+        }
+        .vote-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .voted-message {
+            background: rgba(72, 187, 120, 0.1);
+            color: #2f855a;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 2rem;
+            border: 1px solid #48bb78;
+        }
+        .not-voting-day {
+            background: rgba(229, 62, 62, 0.1);
+            color: #c53030;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 2rem;
+            border: 1px solid #e53e3e;
+        }
+        .back-btn {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-bottom: 2rem;
+        }
+        .back-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+        .messages {
+            margin-bottom: 2rem;
+        }
+        .message {
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+        .message.success {
+            background: rgba(72, 187, 120, 0.1);
+            color: #2f855a;
+            border: 1px solid #48bb78;
+        }
+        .message.error {
+            background: rgba(229, 62, 62, 0.1);
+            color: #c53030;
+            border: 1px solid #e53e3e;
+        }
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            .header h1 { font-size: 2rem; }
+            .candidates-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Student Election Voting</h1>
+            <a href="{% url 'home' %}" class="back-btn">← Back to Home</a>
+        </div>
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if poll_status %}
+            {% if poll_status.is_published %}
+                <div class="poll-info">
+                    <h2>🗳️ Election is Live!</h2>
+                    <p>Voting Date: {{ poll_status.voting_date|date:"F d, Y" }}</p>
+                    <p>Please select your preferred candidate below.</p>
+                </div>
+            {% else %}
+                <div class="not-voting-day">
+                    <h2>⏰ Election Not Yet Started</h2>
+                    <p>The election has not been published yet. Please check back later.</p>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="not-voting-day">
+                <h2>⏰ No Election Scheduled</h2>
+                <p>There is currently no election scheduled. Please check back later.</p>
+            </div>
+        {% endif %}
+
+        {% if user_voted %}
+            <div class="voted-message">
+                <h2>✅ Thank You for Voting!</h2>
+                <p>You have already cast your vote. Thank you for participating in the election.</p>
+            </div>
+        {% endif %}
+
+        {% if candidates and poll_status and poll_status.is_published and not user_voted %}
+            <div class="candidates-grid">
+                {% for candidate in candidates %}
+                    <div class="candidate-card">
+                        {% if candidate.photo %}
+                            <img src="{{ candidate.photo.url }}" alt="{{ candidate.name }}" class="candidate-photo">
+                        {% else %}
+                            <div class="candidate-photo" style="background: #e2e8f0; display: flex; align-items: center; justify-content: center; color: #a0aec0;">
+                                No Photo
+                            </div>
+                        {% endif %}
+                        <div class="candidate-name">{{ candidate.name }}</div>
+                        <div class="candidate-details">
+                            <p><strong>Student ID:</strong> {{ candidate.student_id }}</p>
+                            <p><strong>Branch:</strong> {{ candidate.branch }}</p>
+                            <p><strong>Year:</strong> {{ candidate.year }}</p>
+                        </div>
+                        <div class="candidate-manifesto">
+                            "{{ candidate.manifesto }}"
+                        </div>
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="candidate_index" value="{{ forloop.counter0 }}">
+                            <button type="submit" class="vote-btn">Vote for {{ candidate.name }}</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+        {% elif candidates and not user_voted %}
+            <div class="not-voting-day">
+                <h2>⏰ Voting Not Available</h2>
+                <p>Voting is not currently available. Please check back during the voting period.</p>
+            </div>
+        {% else %}
+            <div class="not-voting-day">
+                <h2>👥 No Candidates</h2>
+                <p>No candidates have been added to the election yet.</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
